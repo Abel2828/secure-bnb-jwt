@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    container_name: secure_bnb_api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    # Ho detto al mio server Python di aspettare che il Database e Redis siano accesi prima di partire, per evitare errori.
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  db:
+    # Uso PostgreSQL come database principale per salvare le prenotazioni
+    image: postgres:15-alpine
+    container_name: secure_bnb_db
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password123
+      - POSTGRES_DB=securebnb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    # Faccio un controllo continuo: chiedo a Postgres "Sei pronto?" ogni 3 secondi.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d securebnb"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    # Uso Redis come memoria super veloce per bloccare le chiavi revocate in tempo reale
+    image: redis:7-alpine
+    container_name: secure_bnb_redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  # Salvo i dati del database qui, così non perdo le prenotazioni se spengo il computer
+  postgres_data:

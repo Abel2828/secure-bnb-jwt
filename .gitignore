@@ -1,0 +1,16 @@
+# Ambiente virtuale Python e Cache
+__pycache__/
+*.pyc
+venv/
+env/
+
+# Variabili d'ambiente e segreti (CRITICO: NON CARICARE MAI IL .ENV)
+.env
+
+# Database locale e volumi Docker
+postgres_data/
+*.db
+*.sqlite3
+
+# File di sistema
+.DS_Store
